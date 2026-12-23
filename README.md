@@ -12,6 +12,7 @@ Software testing work on real products I built and run, plus practice suites and
 | Product test suites brought back to green | pgTAP 1,134/1,141 → **1,142/1,142**; end-to-end 46/60 → **60/60**; 21 failures triaged, 0 were product bugs |
 | Playwright framework (page objects, fixtures, tags, one project per product) | 168 tests; SauceDemo 85, Restful-Booker API 35, Champzz 26, Spotify API 22 |
 | Selenium Java + Cucumber | **18/18** scenarios (91 steps): Champzz login, Zebraish form validation, SauceDemo checkout |
+| **This or That**, pre-launch QA by a four-agent AI test team ([case study](products/this-or-that/)) | **123 of 124** checks; caught a self-made-admin flaw before launch and a live photo outage the tests missed |
 | **[QA Scout](https://qa-scout.vercel.app)**, a live bot: paste any page, get broken links and 30 security, accessibility, SEO and performance checks, written up as bug reports | 100 automated tests + Playwright browser tests; SSRF-safe; [`qa-scout/`](qa-scout/) |
 | QA tools built from scratch | Bug report bot (60 unit tests), test case generator (44 unit tests) |
 
@@ -20,6 +21,7 @@ Software testing work on real products I built and run, plus practice suites and
 | Folder | What is in it |
 |---|---|
 | [`products/champzz/`](products/champzz/) | Full QA pack: product analysis, strategy, plan, 72 traced test cases, execution log (Runs 001–013), defects, API testing, security assessment, accessibility, summary report, interview notes |
+| [`products/this-or-that/`](products/this-or-that/) | Case study and latest report: four-agent QA suite (API, integrity, security, UI) on a voting app |
 | [`products/doberman/`](products/doberman/) | Code review of 18 deployed edge functions: 6 security findings (not yet reproduced live) |
 | [`products/zebraish/`](products/zebraish/) | Scope decision; security headers capture |
 | [`automation/playwright/`](automation/playwright/) | Playwright TypeScript framework: UI, API and accessibility tests |

@@ -21,10 +21,13 @@ Every claim usable on a CV or LinkedIn, with where to prove it. If it is not in 
 | 13 | Test documentation to IEEE 829-style structure: strategy, plan, traced cases, execution log, defect reports, summary report | `products/champzz/` |
 | 14 | CI with GitHub Actions for Playwright, Selenium and unit tests, green on main | `.github/workflows/`; run 47284185858: Playwright 146 passed, 22 skipped (Spotify needs credentials); Selenium 18 run, 16 passed, 2 skipped (Champzz QA secrets not set); bot unit tests passed |
 | 15 | Built and deployed QA Scout (qa-scout.vercel.app): a QA bot that checks any web page for broken links and 30 security, accessibility, SEO and performance rules, and writes each failure as a bug report; SSRF-protected; 100 automated tests plus Playwright browser tests | `qa-scout/` (tests in `qa-scout/test/`, browser tests in `qa-scout/e2e/`); live at https://qa-scout.vercel.app; `.github/workflows/qa-scout-tests.yml` |
+| 16 | Directed the build of a four-agent automated QA suite (API, data integrity, security, UI and accessibility) for a Next.js and Supabase voting app, using Playwright, axe-core and SQL tests; latest run 123 of 124 checks passed | `products/this-or-that/`; suite in github.com/TheApeAcademy/this-or-that- `qa/`. Wording: "directed" / "built with AI agents", never "hand-wrote" |
+| 17 | Found and fixed a critical access-control flaw that let any user make themselves an administrator, before public launch | `products/this-or-that/README.md` §3 (fixed and live) |
+| 18 | Caught a live photo outage through post-release checking that every automated test had missed, and added that check to the release process | `products/this-or-that/README.md` §3; `qa/README.md` in the app repo |
 
 ## Tools: claim only these
 
-Playwright (TypeScript), Selenium WebDriver 4 (Java), Cucumber (BDD/Gherkin), JUnit 5, Maven, Postman, Newman, axe-core, pgTAP, PostgreSQL / Supabase (RLS), Node.js, TypeScript, Vitest, Git, GitHub Actions, Vercel.
+Playwright (TypeScript), Selenium WebDriver 4 (Java), Cucumber (BDD/Gherkin), JUnit 5, Maven, Postman, Newman, axe-core, pgTAP, PostgreSQL / Supabase (RLS), Node.js, TypeScript, Vitest, Git, GitHub Actions, Vercel, PostgREST, Claude Code agents.
 
 ## Do not claim
 
@@ -35,3 +38,5 @@ Playwright (TypeScript), Selenium WebDriver 4 (Java), Cucumber (BDD/Gherkin), JU
 | DOBERMAN findings as "confirmed" | Code review only |
 | Amazon and Tinder results | Not executed yet |
 | Live Spotify API results | Waiting for developer credentials |
+| This or That vote-manipulation and birthdate fixes as "fixed" | Fixes written, not released yet; Banks confirms when live |
+| This or That as "complete" or "full" QA | Payments, email, passkeys, Safari, real phones, load and most journeys not tested |
