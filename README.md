@@ -12,6 +12,7 @@ Software testing work on real products I built and run, plus practice suites and
 | Product test suites brought back to green | pgTAP 1,134/1,141 → **1,142/1,142**; end-to-end 46/60 → **60/60**; 21 failures triaged, 0 were product bugs |
 | Playwright framework (page objects, fixtures, tags, one project per product) | 168 tests; SauceDemo 85, Restful-Booker API 35, Champzz 26, Spotify API 22 |
 | Selenium Java + Cucumber | **18/18** scenarios (91 steps): Champzz login, Zebraish form validation, SauceDemo checkout |
+| **[QA Scout](https://qa-scout.vercel.app)**, a live bot: paste any page, get broken links and 30 security, accessibility, SEO and performance checks, written up as bug reports | 100 automated tests + Playwright browser tests; SSRF-safe; [`qa-scout/`](qa-scout/) |
 | QA tools built from scratch | Bug report bot (60 unit tests), test case generator (44 unit tests) |
 
 ## Repository map
@@ -25,6 +26,7 @@ Software testing work on real products I built and run, plus practice suites and
 | [`automation/selenium-java/`](automation/selenium-java/) | Selenium 4 + Cucumber + JUnit 5, page objects, headless Chromium |
 | [`automation/postman/`](automation/postman/) | Restful-Booker collection, run with Newman (37/37 assertions) |
 | [`automation/probes/`](automation/probes/) | 13 security probes used on Champzz production (tenant isolation, role matrix, escalation, sign-up abuse) |
+| [`qa-scout/`](qa-scout/) | QA Scout: live page-checking bot that writes bug reports (Vercel, TypeScript) |
 | [`bots/`](bots/) | Bug report bot and test case generator (TypeScript, Vitest) |
 | [`case-studies/`](case-studies/) | Spotify (38 cases, 17 executed), Amazon (39), Tinder (36): market analysis, test plan, manual cases, exploratory charters |
 | [`practice/`](practice/) | SauceDemo and Restful-Booker run evidence; known defects SD-001–016, RB-001–005 |

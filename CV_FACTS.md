@@ -20,10 +20,11 @@ Every claim usable on a CV or LinkedIn, with where to prove it. If it is not in 
 | 12 | Wrote test plans and 113 manual test cases for Spotify, Amazon and Tinder; executed 17 Spotify cases (14 Pass, 3 Invalid) | `case-studies/` |
 | 13 | Test documentation to IEEE 829-style structure: strategy, plan, traced cases, execution log, defect reports, summary report | `products/champzz/` |
 | 14 | CI with GitHub Actions for Playwright, Selenium and unit tests, green on main | `.github/workflows/`; run 47284185858: Playwright 146 passed, 22 skipped (Spotify needs credentials); Selenium 18 run, 16 passed, 2 skipped (Champzz QA secrets not set); bot unit tests passed |
+| 15 | Built and deployed QA Scout (qa-scout.vercel.app): a QA bot that checks any web page for broken links and 30 security, accessibility, SEO and performance rules, and writes each failure as a bug report; SSRF-protected; 100 automated tests plus Playwright browser tests | `qa-scout/` (tests in `qa-scout/test/`, browser tests in `qa-scout/e2e/`); live at https://qa-scout.vercel.app; `.github/workflows/qa-scout-tests.yml` |
 
 ## Tools: claim only these
 
-Playwright (TypeScript), Selenium WebDriver 4 (Java), Cucumber (BDD/Gherkin), JUnit 5, Maven, Postman, Newman, axe-core, pgTAP, PostgreSQL / Supabase (RLS), Node.js, TypeScript, Vitest, Git, GitHub Actions.
+Playwright (TypeScript), Selenium WebDriver 4 (Java), Cucumber (BDD/Gherkin), JUnit 5, Maven, Postman, Newman, axe-core, pgTAP, PostgreSQL / Supabase (RLS), Node.js, TypeScript, Vitest, Git, GitHub Actions, Vercel.
 
 ## Do not claim
 
