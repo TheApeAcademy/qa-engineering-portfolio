@@ -1,0 +1,4 @@
+test/
+e2e/
+dev-server.ts
+vitest.config.ts

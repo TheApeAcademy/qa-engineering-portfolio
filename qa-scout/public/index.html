@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Scout: broken links and QA checks for any web page</title>
+  <meta name="description" content="Paste a link. QA Scout checks every link on the page plus 30 security, accessibility, SEO and performance rules, then writes the problems up as ready-to-file bug reports.">
+  <meta property="og:title" content="QA Scout">
+  <meta property="og:description" content="Broken links, security headers, accessibility and SEO checks for any web page, written up as bug reports.">
+  <meta property="og:image" content="https://qa-scout.vercel.app/og.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://qa-scout.vercel.app/">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"> QA Scout</a>
+    <a class="gh" href="https://github.com/TheApeAcademy/qa-engineering-portfolio/tree/main/qa-scout">Source on GitHub</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Find what's broken on a page before your users do.</h1>
+      <p class="lede">Paste a link. QA Scout checks every link on the page and runs 30 security, accessibility, SEO and performance checks. Then it writes the problems up as bug reports you can paste straight into Jira, Linear or GitHub.</p>
+      <form id="scan-form" class="scan" novalidate>
+        <label for="url" class="sr-only">Page address</label>
+        <input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://your-site.com" required>
+        <button id="go" type="submit">Scan page</button>
+      </form>
+      <p class="try">Try: <button type="button" class="chip" data-url="https://example.com">example.com</button> <button type="button" class="chip" data-url="https://malikaroma.vercel.app">malikaroma.vercel.app</button> <button type="button" class="chip" data-url="https://joshuabankole.vercel.app">joshuabankole.vercel.app</button></p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="loading" class="loading" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loading-text">Loading the page...</p>
+    </section>
+
+    <section id="results" hidden>
+      <div class="summary">
+        <div class="score" id="score-wrap">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle id="score-ring" class="ring" cx="60" cy="60" r="52"/></svg>
+          <div class="score-num"><span id="score">0</span><small>/100</small></div>
+        </div>
+        <div class="summary-text">
+          <p class="scanned">Scanned <a id="scanned-url" rel="noopener noreferrer nofollow" target="_blank"></a></p>
+          <ul class="tiles">
+            <li class="tile high"><span id="n-high">0</span> high</li>
+            <li class="tile medium"><span id="n-medium">0</span> medium</li>
+            <li class="tile low"><span id="n-low">0</span> low</li>
+            <li class="tile broken"><span id="n-broken">0</span> broken links</li>
+          </ul>
+          <p class="meta" id="meta"></p>
+          <div class="actions">
+            <button type="button" id="copy-md">Copy bug reports (Markdown)</button>
+            <button type="button" id="dl-md" class="ghost">Download .md</button>
+            <button type="button" id="dl-json" class="ghost">Download JSON</button>
+          </div>
+        </div>
+      </div>
+      <ul id="notes" class="notes"></ul>
+
+      <div class="tabs" role="tablist" aria-label="Results">
+        <button role="tab" id="tab-bugs" aria-controls="panel-bugs" aria-selected="true">Bug reports <span id="c-bugs"></span></button>
+        <button role="tab" id="tab-checks" aria-controls="panel-checks" aria-selected="false" tabindex="-1">All checks <span id="c-checks"></span></button>
+        <button role="tab" id="tab-links" aria-controls="panel-links" aria-selected="false" tabindex="-1">Links <span id="c-links"></span></button>
+      </div>
+      <div role="tabpanel" id="panel-bugs" aria-labelledby="tab-bugs"></div>
+      <div role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" hidden></div>
+      <div role="tabpanel" id="panel-links" aria-labelledby="tab-links" hidden></div>
+    </section>
+
+    <section class="how">
+      <h2>What it checks</h2>
+      <div class="cols">
+        <div><h3>Links</h3><p>Every link, image, script, stylesheet and frame on the page (up to 120), with redirects followed. Sites that block bots are marked "check by hand", not "broken".</p></div>
+        <div><h3>Security</h3><p>HTTPS and the redirect to it, HSTS, Content-Security-Policy, clickjacking protection, cookie flags, mixed content, forms posting over HTTP, leaked server versions.</p></div>
+        <div><h3>Accessibility</h3><p>Page language, image alt text, form labels, unnamed buttons and links, zoom blocking, duplicate ids, heading order. Mapped to WCAG where it applies.</p></div>
+        <div><h3>SEO and speed</h3><p>Title, description, single h1, mobile viewport, noindex, canonical, link previews, favicon, response time, HTML size, compression, render-blocking scripts.</p></div>
+      </div>
+      <h2>Use it in CI</h2>
+      <p>The same scan is a JSON API, so a pipeline can fail a deploy that ships broken links:</p>
+      <pre><code>curl -s "https://qa-scout.vercel.app/api/scan?url=https://your-site.com" \
+  | jq -e '.summary.links.broken == 0 and .summary.issues.high == 0'</code></pre>
+      <p class="fine">QA Scout reads the HTML and headers the server sends; it does not run the page's JavaScript or log in. It never requests private or local network addresses. Results are not stored.</p>
+    </section>
+  </main>
+  <footer><p>Built by <a href="https://joshuabankole.vercel.app">Joshua Bankole</a>, QA engineer.</p></footer>
+</body>
+</html>

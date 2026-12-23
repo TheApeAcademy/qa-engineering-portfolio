@@ -1,0 +1,24 @@
+{
+  "name": "qa-scout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A QA bot: scans a web page for broken links and security, accessibility and SEO defects, then writes them up as bug reports.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "tsx dev-server.ts",
+    "test": "vitest run",
+    "test:e2e": "tsx e2e/ui.e2e.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "node-html-parser": "^7.0.1",
+    "undici": "^7.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
