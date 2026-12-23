@@ -79,6 +79,11 @@ describe("scan of a page with planted defects", () => {
     const md = toMarkdown(r);
     expect(md).toContain("**Steps to reproduce**");
     expect(md).toMatch(/## Bug 1: /);
+    expect(bugs.map((b) => b.title)).toContain("[Security] No effective Content-Security-Policy");
+    expect(md).toContain("`X-Frame-Options: DENY`");
+    expect(md).not.toContain("\\`");
+    const nosniff = bugs.find((b) => b.title.includes("nosniff"));
+    expect(nosniff?.steps[1] ?? "").toMatch(/response headers/);
   });
   it("scores a defect-heavy page low", () => expect(r.score).toBeLessThan(40));
 });

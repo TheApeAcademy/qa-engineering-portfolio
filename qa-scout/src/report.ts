@@ -19,8 +19,9 @@ export interface BugReport {
 
 const order = { high: 0, medium: 1, low: 2 } as const;
 
+const PAGE_SOURCE_RULES = new Set(["SEC-MIXED-CONTENT", "SEC-FORM-HTTP"]);
 function headerStep(f: Finding): string | null {
-  return f.category === "Security" && /header|Clickjacking|HTTPS|Cookies|disclosed/i.test(f.title)
+  return f.category === "Security" && !PAGE_SOURCE_RULES.has(f.id)
     ? "Open the browser developer tools, Network tab, reload, and select the page's own request to see the response headers"
     : null;
 }
@@ -29,9 +30,9 @@ export function findingToBug(f: Finding, url: string): BugReport {
   const steps = [`Open ${url}`];
   const h = headerStep(f);
   if (h) steps.push(h);
-  else if (f.category === "Accessibility" || f.category === "SEO") steps.push("View the page source (Ctrl+U) or inspect the elements listed under Evidence");
+  else if (f.category !== "Performance") steps.push("View the page source (Ctrl+U) or inspect the elements listed under Evidence");
   else if (f.category === "Performance") steps.push("Open developer tools, Network tab, and reload");
-  return { title: `[${f.category}] ${f.title}: failed`, severity: f.severity, area: f.category, steps, expected: f.expected, actual: f.actual, evidence: f.evidence, fix: f.fix };
+  return { title: `[${f.category}] ${f.bug}`, severity: f.severity, area: f.category, steps, expected: f.expected, actual: f.actual, evidence: f.evidence, fix: f.fix };
 }
 
 export function linksToBugs(links: CheckedLink[], url: string): BugReport[] {
@@ -73,7 +74,8 @@ export function bugReports(r: ScanResult): BugReport[] {
     .sort((a, b) => order[a.severity] - order[b.severity]);
 }
 
-const md = (s: string) => s.replace(/([\\`*_[\]<>|])/g, "\\$1");
+// Escapes Markdown control characters but keeps `code spans`, which the fix texts use on purpose.
+const md = (s: string) => s.replace(/([\\*_[\]<>|])/g, "\\$1");
 const code = (s: string) => "`" + s.replace(/`/g, "'") + "`";
 
 export function toMarkdown(r: ScanResult): string {

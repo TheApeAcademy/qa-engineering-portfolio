@@ -9,6 +9,8 @@ export interface Finding {
   title: string;
   severity: Severity;
   passed: boolean;
+  /** The defect, named as a bug title would name it. */
+  bug: string;
   /** What the bot saw. */
   actual: string;
   /** What it should be. */
@@ -40,8 +42,8 @@ const snippet = (el: HTMLElement) => {
   return open.length > 160 ? open.slice(0, 157) + "..." : open;
 };
 
-type Rule = (p: PageFacts) => Omit<Finding, "id" | "category" | "title" | "severity"> & { severity?: Severity };
-interface RuleDef { id: string; category: Category; title: string; severity: Severity; run: Rule }
+type Rule = (p: PageFacts) => Omit<Finding, "id" | "category" | "title" | "bug" | "severity"> & { severity?: Severity };
+interface RuleDef { id: string; category: Category; title: string; /** The defect, named for a bug title. */ bug: string; severity: Severity; run: Rule }
 
 const pass = (actual: string, expected = "", fix = ""): ReturnType<Rule> => ({ passed: true, actual, expected, fix, evidence: [] });
 const fail = (actual: string, expected: string, fix: string, evidence: string[] = [], severity?: Severity): ReturnType<Rule> =>
@@ -66,12 +68,12 @@ function accessibleName(el: HTMLElement, root: HTMLElement): string {
 const RULES: RuleDef[] = [
   // ---------- Security ----------
   {
-    id: "SEC-HTTPS", category: "Security", title: "Page is served over HTTPS", severity: "high",
+    id: "SEC-HTTPS", bug: "Page is served over plain HTTP", category: "Security", title: "Page is served over HTTPS", severity: "high",
     run: (p) => p.finalUrl.startsWith("https://") ? pass("Served over HTTPS")
       : fail(`Served over plain HTTP at ${p.finalUrl}`, "The page loads over HTTPS", "Get a TLS certificate (free from your host or Let's Encrypt) and serve the site on https://."),
   },
   {
-    id: "SEC-HTTP-REDIRECT", category: "Security", title: "The http:// address redirects to HTTPS", severity: "medium",
+    id: "SEC-HTTP-REDIRECT", bug: "http:// version does not redirect to HTTPS", category: "Security", title: "The http:// address redirects to HTTPS", severity: "medium",
     run: (p) => {
       if (p.httpVersionLandsOn === null) return pass("Not tested (page is not on HTTPS)");
       return p.httpVersionLandsOn.startsWith("https://") ? pass(`http:// redirects to ${p.httpVersionLandsOn}`)
@@ -79,7 +81,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-HSTS", category: "Security", title: "Strict-Transport-Security header", severity: "medium",
+    id: "SEC-HSTS", bug: "Strict-Transport-Security header missing or too short", category: "Security", title: "Strict-Transport-Security header", severity: "medium",
     run: (p) => {
       const v = p.headers.get("strict-transport-security");
       if (!p.finalUrl.startsWith("https://")) return pass("Not applicable (page is not on HTTPS)");
@@ -89,7 +91,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-CSP", category: "Security", title: "Content-Security-Policy header", severity: "medium",
+    id: "SEC-CSP", bug: "No effective Content-Security-Policy", category: "Security", title: "Content-Security-Policy header", severity: "medium",
     run: (p) => {
       const v = p.headers.get("content-security-policy");
       if (v) return /unsafe-inline/.test(v) && /script-src[^;]*unsafe-inline/.test(v) && !/nonce-|sha256-/.test(v)
@@ -100,7 +102,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-FRAME", category: "Security", title: "Protected against clickjacking", severity: "medium",
+    id: "SEC-FRAME", bug: "Page can be framed by other sites (clickjacking)", category: "Security", title: "Protected against clickjacking", severity: "medium",
     run: (p) => {
       const xfo = p.headers.get("x-frame-options");
       const csp = p.headers.get("content-security-policy") ?? "";
@@ -110,17 +112,17 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-NOSNIFF", category: "Security", title: "X-Content-Type-Options: nosniff", severity: "low",
+    id: "SEC-NOSNIFF", bug: "X-Content-Type-Options: nosniff header missing", category: "Security", title: "X-Content-Type-Options: nosniff", severity: "low",
     run: (p) => /nosniff/i.test(p.headers.get("x-content-type-options") ?? "") ? pass("nosniff is set")
       : fail("Header missing", "X-Content-Type-Options: nosniff", "Send `X-Content-Type-Options: nosniff` so browsers do not guess file types (which can turn an upload into a script)."),
   },
   {
-    id: "SEC-REFERRER", category: "Security", title: "Referrer-Policy header", severity: "low",
+    id: "SEC-REFERRER", bug: "Referrer-Policy header missing", category: "Security", title: "Referrer-Policy header", severity: "low",
     run: (p) => p.headers.get("referrer-policy") ? pass(p.headers.get("referrer-policy")!)
       : fail("Header missing (browser default applies)", "Referrer-Policy: strict-origin-when-cross-origin or stricter", "Send `Referrer-Policy: strict-origin-when-cross-origin` so full URLs (which can contain tokens) are not leaked to other sites."),
   },
   {
-    id: "SEC-VERSION-LEAK", category: "Security", title: "Server software versions are not disclosed", severity: "low",
+    id: "SEC-VERSION-LEAK", bug: "Response headers reveal server software versions", category: "Security", title: "Server software versions are not disclosed", severity: "low",
     run: (p) => {
       const leaks = ["server", "x-powered-by", "x-aspnet-version", "x-aspnetmvc-version"]
         .map((h) => [h, p.headers.get(h)] as const)
@@ -130,7 +132,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-COOKIES", category: "Security", title: "Cookies use Secure, HttpOnly and SameSite", severity: "medium",
+    id: "SEC-COOKIES", bug: "Cookies missing Secure, HttpOnly or SameSite", category: "Security", title: "Cookies use Secure, HttpOnly and SameSite", severity: "medium",
     run: (p) => {
       const bad = p.setCookies.flatMap((c) => {
         const name = c.split("=")[0]!.trim();
@@ -142,7 +144,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-MIXED-CONTENT", category: "Security", title: "No insecure (http://) resources on an HTTPS page", severity: "high",
+    id: "SEC-MIXED-CONTENT", bug: "Insecure http:// resources on an HTTPS page", category: "Security", title: "No insecure (http://) resources on an HTTPS page", severity: "high",
     run: (p) => {
       if (!p.finalUrl.startsWith("https://")) return pass("Not applicable (page is not on HTTPS)");
       const els = p.root.querySelectorAll("script[src], link[rel~=stylesheet][href], iframe[src], img[src], video[src], audio[src], source[src]")
@@ -153,7 +155,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEC-FORM-HTTP", category: "Security", title: "Forms submit over HTTPS", severity: "high",
+    id: "SEC-FORM-HTTP", bug: "Form submits data over plain HTTP", category: "Security", title: "Forms submit over HTTPS", severity: "high",
     run: (p) => {
       const forms = p.root.querySelectorAll("form[action]").filter((f) => /^http:\/\//i.test(f.getAttribute("action") ?? ""));
       return forms.length ? fail(`${forms.length} form${forms.length > 1 ? "s" : ""} send data over plain HTTP`, "Every form action is https:// or relative", "Change the form action to https:// so what users type cannot be read in transit.", forms.map(snippet)) : pass("No forms post to http://");
@@ -162,14 +164,14 @@ const RULES: RuleDef[] = [
 
   // ---------- Accessibility ----------
   {
-    id: "A11Y-LANG", category: "Accessibility", title: "Page declares its language", severity: "medium",
+    id: "A11Y-LANG", bug: "Page language not declared", category: "Accessibility", title: "Page declares its language", severity: "medium",
     run: (p) => {
       const lang = p.root.querySelector("html")?.getAttribute("lang")?.trim();
       return lang ? pass(`lang="${lang}"`) : fail("<html> has no lang attribute", '<html lang="en"> (or the right language)', "Add a lang attribute to <html> so screen readers pronounce the content correctly (WCAG 3.1.1).");
     },
   },
   {
-    id: "A11Y-IMG-ALT", category: "Accessibility", title: "Images have alt text", severity: "medium",
+    id: "A11Y-IMG-ALT", bug: "Images missing alt text", category: "Accessibility", title: "Images have alt text", severity: "medium",
     run: (p) => {
       const imgs = p.root.querySelectorAll("img");
       const missing = imgs.filter((i) => !i.hasAttribute("alt") && i.getAttribute("role") !== "presentation" && i.getAttribute("aria-hidden") !== "true");
@@ -177,7 +179,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "A11Y-FORM-LABELS", category: "Accessibility", title: "Form fields have labels", severity: "medium",
+    id: "A11Y-FORM-LABELS", bug: "Form fields have no label", category: "Accessibility", title: "Form fields have labels", severity: "medium",
     run: (p) => {
       const fields = p.root.querySelectorAll("input, select, textarea").filter((f) => !/^(hidden|submit|button|reset|image)$/i.test(f.getAttribute("type") ?? ""));
       const labelled = (f: HTMLElement) => {
@@ -191,7 +193,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "A11Y-CONTROL-NAMES", category: "Accessibility", title: "Links and buttons have accessible names", severity: "medium",
+    id: "A11Y-CONTROL-NAMES", bug: "Links or buttons have no accessible name", category: "Accessibility", title: "Links and buttons have accessible names", severity: "medium",
     run: (p) => {
       const els = p.root.querySelectorAll("a[href], button, [role=button]");
       const bad = els.filter((e) => !accessibleName(e, p.root));
@@ -199,7 +201,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "A11Y-ZOOM", category: "Accessibility", title: "Users can zoom", severity: "medium",
+    id: "A11Y-ZOOM", bug: "Pinch-zoom is disabled", category: "Accessibility", title: "Users can zoom", severity: "medium",
     run: (p) => {
       const v = p.root.querySelector("meta[name=viewport]")?.getAttribute("content") ?? "";
       const max = Number(/maximum-scale\s*=\s*([\d.]+)/i.exec(v)?.[1] ?? 10);
@@ -209,7 +211,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "A11Y-DUPLICATE-IDS", category: "Accessibility", title: "Element ids are unique", severity: "low",
+    id: "A11Y-DUPLICATE-IDS", bug: "Duplicate element ids", category: "Accessibility", title: "Element ids are unique", severity: "low",
     run: (p) => {
       const seen = new Map<string, number>();
       for (const el of p.root.querySelectorAll("[id]")) seen.set(el.id, (seen.get(el.id) ?? 0) + 1);
@@ -218,7 +220,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "A11Y-HEADING-ORDER", category: "Accessibility", title: "Headings do not skip levels", severity: "low",
+    id: "A11Y-HEADING-ORDER", bug: "Heading levels are skipped", category: "Accessibility", title: "Headings do not skip levels", severity: "low",
     run: (p) => {
       const levels = p.root.querySelectorAll("h1, h2, h3, h4, h5, h6").map((h) => ({ level: Number(h.tagName[1]), el: h }));
       const jumps: string[] = [];
@@ -229,7 +231,7 @@ const RULES: RuleDef[] = [
 
   // ---------- SEO and basics ----------
   {
-    id: "SEO-TITLE", category: "SEO", title: "Page has a useful <title>", severity: "medium",
+    id: "SEO-TITLE", bug: "Page title missing or the wrong length", category: "SEO", title: "Page has a useful <title>", severity: "medium",
     run: (p) => {
       const t = p.root.querySelector("title")?.text.trim() ?? "";
       if (!t) return fail("No <title>", "A unique title of 10 to 65 characters", "Add a <title> describing the page; it is the headline in search results and the browser tab.");
@@ -237,7 +239,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEO-DESCRIPTION", category: "SEO", title: "Page has a meta description", severity: "low",
+    id: "SEO-DESCRIPTION", bug: "Meta description missing or the wrong length", category: "SEO", title: "Page has a meta description", severity: "low",
     run: (p) => {
       const d = p.root.querySelector("meta[name=description]")?.getAttribute("content")?.trim() ?? "";
       if (!d) return fail("No meta description", "A description of 50 to 170 characters", "Add <meta name=\"description\" content=\"...\">; search engines show it under the title.");
@@ -245,19 +247,19 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEO-H1", category: "SEO", title: "Exactly one <h1>", severity: "low",
+    id: "SEO-H1", bug: "Page does not have exactly one h1", category: "SEO", title: "Exactly one <h1>", severity: "low",
     run: (p) => {
       const h1s = p.root.querySelectorAll("h1");
       return h1s.length === 1 ? pass(`"${h1s[0]!.text.trim().slice(0, 80)}"`) : fail(`${h1s.length} <h1> elements`, "One <h1> naming the page", h1s.length ? "Keep one <h1> and turn the others into <h2>." : "Add one <h1> stating what the page is about.", h1s.map(snippet));
     },
   },
   {
-    id: "SEO-VIEWPORT", category: "SEO", title: "Mobile viewport is set", severity: "medium",
+    id: "SEO-VIEWPORT", bug: "No mobile viewport meta tag", category: "SEO", title: "Mobile viewport is set", severity: "medium",
     run: (p) => p.root.querySelector("meta[name=viewport]") ? pass("Viewport meta present")
       : fail("No viewport meta tag, so phones show a zoomed-out desktop page", '<meta name="viewport" content="width=device-width, initial-scale=1">', "Add the viewport meta tag to <head>."),
   },
   {
-    id: "SEO-NOINDEX", category: "SEO", title: "Page is not hidden from search engines", severity: "medium",
+    id: "SEO-NOINDEX", bug: "Page is hidden from search engines (noindex)", category: "SEO", title: "Page is not hidden from search engines", severity: "medium",
     run: (p) => {
       const meta = p.root.querySelector("meta[name=robots]")?.getAttribute("content") ?? "";
       const header = p.headers.get("x-robots-tag") ?? "";
@@ -265,36 +267,36 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "SEO-CANONICAL", category: "SEO", title: "Canonical URL is declared", severity: "low",
+    id: "SEO-CANONICAL", bug: "No canonical URL declared", category: "SEO", title: "Canonical URL is declared", severity: "low",
     run: (p) => {
       const c = p.root.querySelector("link[rel=canonical]")?.getAttribute("href");
       return c ? pass(c) : fail("No canonical link", '<link rel="canonical" href="..."> pointing to the preferred address', "Add a canonical link so search engines merge duplicate addresses (with and without www, tracking parameters).");
     },
   },
   {
-    id: "SEO-SOCIAL", category: "SEO", title: "Link previews (Open Graph) are set", severity: "low",
+    id: "SEO-SOCIAL", bug: "Link preview (Open Graph) tags missing", category: "SEO", title: "Link previews (Open Graph) are set", severity: "low",
     run: (p) => {
       const missing = ["og:title", "og:description", "og:image"].filter((k) => !p.root.querySelector(`meta[property="${k}"]`));
       return missing.length ? fail(`Missing ${missing.join(", ")}`, "og:title, og:description and og:image", "Add Open Graph tags so links shared on WhatsApp, LinkedIn and X show a title and image.", missing) : pass("og:title, og:description and og:image present");
     },
   },
   {
-    id: "SEO-FAVICON", category: "SEO", title: "Favicon is declared", severity: "low",
+    id: "SEO-FAVICON", bug: "No favicon declared", category: "SEO", title: "Favicon is declared", severity: "low",
     run: (p) => p.root.querySelectorAll("link[rel]").some((l) => /icon/i.test(l.getAttribute("rel") ?? "")) ? pass("Icon link present")
       : fail("No <link rel=\"icon\">", "A favicon link in <head>", "Add <link rel=\"icon\" href=\"/favicon.svg\">; browsers otherwise request /favicon.ico and may get a 404."),
   },
 
   // ---------- Performance ----------
   {
-    id: "PERF-RESPONSE-TIME", category: "Performance", title: "Server responds quickly", severity: "low",
+    id: "PERF-RESPONSE-TIME", bug: "Slow server response", category: "Performance", title: "Server responds quickly", severity: "low",
     run: (p) => p.ms <= 1500 ? pass(`${p.ms} ms`) : fail(`The HTML took ${p.ms} ms to arrive (measured from the scanner's server)`, "Under 1500 ms", "Cache the page at the CDN, or check for slow database calls or cold starts.", [`${p.ms} ms`], p.ms > 4000 ? "medium" : "low"),
   },
   {
-    id: "PERF-HTML-SIZE", category: "Performance", title: "HTML is a reasonable size", severity: "low",
+    id: "PERF-HTML-SIZE", bug: "HTML is too large", category: "Performance", title: "HTML is a reasonable size", severity: "low",
     run: (p) => p.bytes <= 500_000 ? pass(`${Math.round(p.bytes / 1024)} KB`) : fail(`HTML is ${Math.round(p.bytes / 1024)} KB`, "Under 500 KB of HTML", "Move inlined data, SVGs and styles into cached files, or paginate long lists."),
   },
   {
-    id: "PERF-COMPRESSION", category: "Performance", title: "Text is compressed", severity: "low",
+    id: "PERF-COMPRESSION", bug: "HTML is sent uncompressed", category: "Performance", title: "Text is compressed", severity: "low",
     run: (p) => {
       const enc = p.headers.get("content-encoding") ?? "";
       if (/br|gzip|zstd|deflate/i.test(enc)) return pass(`content-encoding: ${enc}`);
@@ -302,7 +304,7 @@ const RULES: RuleDef[] = [
     },
   },
   {
-    id: "PERF-BLOCKING-SCRIPTS", category: "Performance", title: "Scripts in <head> do not block rendering", severity: "low",
+    id: "PERF-BLOCKING-SCRIPTS", bug: "Render-blocking scripts in head", category: "Performance", title: "Scripts in <head> do not block rendering", severity: "low",
     run: (p) => {
       const blocking = p.root.querySelectorAll("head script[src]").filter((s) => !s.hasAttribute("async") && !s.hasAttribute("defer") && s.getAttribute("type") !== "module");
       return blocking.length ? fail(`${blocking.length} script${blocking.length > 1 ? "s" : ""} in <head> pause page rendering`, "Scripts in <head> use defer, async or type=module", "Add defer to these script tags so the page can draw while they download.", blocking.map(snippet)) : pass("No render-blocking scripts");
@@ -315,7 +317,7 @@ export const RULE_IDS = RULES.map((r) => r.id);
 export function audit(p: PageFacts): Finding[] {
   return RULES.map((r) => {
     const out = r.run(p);
-    return { id: r.id, category: r.category, title: r.title, ...out, severity: out.severity ?? r.severity };
+    return { ...out, id: r.id, category: r.category, title: r.title, bug: r.bug, severity: out.severity ?? r.severity };
   });
 }
 
