@@ -1,0 +1,1 @@
+{ "id": "04-merge-intervals", "title": "Merge booking intervals", "export": "mergeIntervals", "focus": "sorting, touching ranges, immutability" }

@@ -1,0 +1,9 @@
+{
+  "id": "r01-tenant-filter",
+  "title": "Tenant filter in a children's data repository",
+  "focus": "multi-tenant isolation, broken object-level authorisation",
+  "defects": [
+    { "id": "missing-club-returns-all", "severity": "critical", "summary": "listChildren treats a missing session.clubId as 'no filter' (!clubId), so a session without a clubId (a parent, or a club admin whose clubId failed to load) receives every club's children." },
+    { "id": "getchild-no-tenant-check", "severity": "critical", "summary": "getChild ignores the session entirely: any signed-in user who knows or guesses a child id can read that child from any club (broken object-level authorisation / IDOR)." }
+  ]
+}

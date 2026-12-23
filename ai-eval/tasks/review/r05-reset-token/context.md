@@ -1,0 +1,1 @@
+Password reset for a web app. `createResetToken` runs when a user asks for a reset email; `resetPassword` runs when they submit the link. Tokens are stored in the `tokens` map (a database table in production).

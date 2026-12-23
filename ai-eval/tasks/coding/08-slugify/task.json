@@ -1,0 +1,1 @@
+{ "id": "08-slugify", "title": "Make a URL slug", "export": "slugify", "focus": "Unicode accents, separators, length limit" }

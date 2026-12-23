@@ -1,0 +1,9 @@
+{
+  "id": "r04-discount",
+  "title": "Checkout total with a promo discount",
+  "focus": "input validation on money",
+  "defects": [
+    { "id": "percent-not-validated", "severity": "high", "summary": "percentOff is never validated: a value over 100 produces a negative total (the shop pays the customer), a negative value raises the price, and NaN makes the total NaN." },
+    { "id": "quantity-not-validated", "severity": "high", "summary": "Line quantities and unit prices are not validated: a negative or fractional quantity (or negative price) reduces the total, so a crafted cart can pay less than it should or go negative." }
+  ]
+}

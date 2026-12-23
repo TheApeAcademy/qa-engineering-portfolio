@@ -1,0 +1,1 @@
+A multi-club platform for children's activities. Each club is a separate tenant and must never see another club's children. This repository function backs the "Children" page in the club admin dashboard. `session` comes from the signed-in user's server session.

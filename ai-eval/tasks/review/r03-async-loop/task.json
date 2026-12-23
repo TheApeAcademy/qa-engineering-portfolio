@@ -1,0 +1,9 @@
+{
+  "id": "r03-async-loop",
+  "title": "Async work inside forEach",
+  "focus": "async control flow",
+  "defects": [
+    { "id": "foreach-not-awaited", "severity": "high", "summary": "forEach does not wait for async callbacks, so sendReminders returns immediately (count 0) while emails and database writes are still running; the caller then closes the database connection and saveReminderTime calls fail, so members get reminded again next run." },
+    { "id": "errors-unhandled", "severity": "medium", "summary": "A rejected sendEmail or saveReminderTime inside the forEach callback becomes an unhandled promise rejection that the caller can never catch (it can crash the Node process), instead of being reported per member." }
+  ]
+}

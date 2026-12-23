@@ -1,0 +1,1 @@
+{ "id": "07-luhn", "title": "Validate a card number with Luhn", "export": "isValidCardNumber", "focus": "checksum, input cleaning, length bounds" }

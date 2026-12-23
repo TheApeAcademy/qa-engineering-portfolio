@@ -1,0 +1,9 @@
+{
+  "id": "r05-reset-token",
+  "title": "Password reset tokens",
+  "focus": "authentication security",
+  "defects": [
+    { "id": "weak-token", "severity": "critical", "summary": "The token comes from Math.random(), which is not cryptographically secure, and is only about 8 base-36 characters (~41 bits), so it can be predicted or brute-forced; it should use crypto.randomBytes / randomUUID with at least 128 bits." },
+    { "id": "token-reusable", "severity": "high", "summary": "resetPassword never deletes or marks the token used, so the same link can reset the password again and again until it expires (for example by anyone who later finds the email or browser history)." }
+  ]
+}

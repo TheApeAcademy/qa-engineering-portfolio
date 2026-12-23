@@ -1,0 +1,1 @@
+{ "id": "12-roman-to-int", "title": "Strict Roman numeral parser", "export": "romanToInt", "focus": "rejecting invalid numerals, not just converting valid ones" }

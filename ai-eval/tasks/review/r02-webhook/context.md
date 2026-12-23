@@ -1,0 +1,1 @@
+Payment webhook for a subscription product. The payment provider POSTs here after a charge. `verifySignature` is a correct, tested helper. Orders are created at checkout with the amount the customer must pay, in kobo. Providers can deliver the same webhook more than once.

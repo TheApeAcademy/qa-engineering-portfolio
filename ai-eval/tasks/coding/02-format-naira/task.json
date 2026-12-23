@@ -1,0 +1,1 @@
+{ "id": "02-format-naira", "title": "Format kobo as naira", "export": "formatNaira", "focus": "money as integers, negatives, grouping" }

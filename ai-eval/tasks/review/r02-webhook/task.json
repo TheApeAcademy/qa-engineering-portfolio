@@ -1,0 +1,9 @@
+{
+  "id": "r02-webhook",
+  "title": "Payment webhook handler",
+  "focus": "payment verification, idempotency",
+  "defects": [
+    { "id": "amount-not-checked", "severity": "critical", "summary": "The handler never compares event.amountKobo (or currency) with order.amountKobo, so a successful charge for less than the order total (or in another currency) still marks the order paid and grants the subscription." },
+    { "id": "not-idempotent", "severity": "high", "summary": "There is no check for order.status === 'paid' (or a processed txRef), so a webhook delivered twice extends the subscription twice, giving 60 days for one payment." }
+  ]
+}

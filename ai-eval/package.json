@@ -1,0 +1,26 @@
+{
+  "name": "ai-eval",
+  "version": "1.0.0",
+  "description": "Evaluates Claude models on coding tasks (graded by hidden tests) and code-review tasks (graded by a rubric judge), and reports pass rates, defects found, cost and latency.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "validate-tasks": "node src/cli.ts validate",
+    "eval": "node src/cli.ts run",
+    "report": "node src/cli.ts report"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
