@@ -123,7 +123,7 @@ describe("audit", () => {
 
   it("grades slow responses and blocking scripts", () => {
     expect(result(facts(CLEAN, SECURE, { ms: 5000 }), "PERF-RESPONSE-TIME")).toMatchObject({ passed: false, severity: "medium" });
-    expect(result(facts(`<head><script src="a.js"></script><script src="b.js" defer></script><script type="module" src="c.js"></script></head>`), "PERF-BLOCKING-SCRIPTS").evidence).toHaveLength(1);
+    expect(result(facts(`<head><script src="a.js"></script><script src="b.js" defer></script><script type="module" src="c.js"></script><script src="legacy.js" nomodule></script></head>`), "PERF-BLOCKING-SCRIPTS").evidence).toHaveLength(1);
   });
 
   it("caps evidence at 8 items", () => {

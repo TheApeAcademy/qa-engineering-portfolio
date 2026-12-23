@@ -306,8 +306,9 @@ const RULES: RuleDef[] = [
   {
     id: "PERF-BLOCKING-SCRIPTS", bug: "Render-blocking scripts in head", category: "Performance", title: "Scripts in <head> do not block rendering", severity: "low",
     run: (p) => {
-      const blocking = p.root.querySelectorAll("head script[src]").filter((s) => !s.hasAttribute("async") && !s.hasAttribute("defer") && s.getAttribute("type") !== "module");
-      return blocking.length ? fail(`${blocking.length} script${blocking.length > 1 ? "s" : ""} in <head> pause page rendering`, "Scripts in <head> use defer, async or type=module", "Add defer to these script tags so the page can draw while they download.", blocking.map(snippet)) : pass("No render-blocking scripts");
+      // nomodule scripts are legacy fallbacks that modern browsers never download, so they cannot block.
+      const blocking = p.root.querySelectorAll("head script[src]").filter((s) => !s.hasAttribute("async") && !s.hasAttribute("defer") && !s.hasAttribute("nomodule") && s.getAttribute("type") !== "module");
+      return blocking.length ? fail(`${blocking.length} script${blocking.length > 1 ? "s" : ""} in <head> ${blocking.length > 1 ? "pause" : "pauses"} page rendering`, "Scripts in <head> use defer, async or type=module", "Add defer to these script tags so the page can draw while they download.", blocking.map(snippet)) : pass("No render-blocking scripts");
     },
   },
 ];
